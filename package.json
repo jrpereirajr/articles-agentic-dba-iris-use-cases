@@ -1,0 +1,15 @@
+{
+  "name": "agentic-dba-iris-capture",
+  "version": "1.0.0",
+  "description": "Screenshot capture for Agentic DBA article using Playwright + ttyd",
+  "type": "module",
+  "scripts": {
+    "capture": "node scripts/record-screenshots.mjs",
+    "capture:clean": "node scripts/record-screenshots.mjs --no-clean",
+    "capture:keep": "node scripts/record-screenshots.mjs --keep-open"
+  },
+  "dependencies": {
+    "playwright": "^1.40.0"
+  },
+  "engines": { "node": ">=18" }
+}
