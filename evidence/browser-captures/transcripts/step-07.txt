@@ -1,0 +1,49 @@
+> Show me the tool calls this session made so I can verify everything is logged.
+     │_PUBLIC                │(none)                                                         │—                          │                                            
+     ├───────────────────────┼───────────────────────────────────────────────────────────────┼───────────────────────────┤    query_audit_log event counts last       
+     │_SYSTEM                │%All                                                           │✅ Yes                     │    30 days                                 
+     ├───────────────────────┼───────────────────────────────────────────────────────────────┼───────────────────────────┤                                            
+     │dbdeveloper            │(none)                                                         │—                          │    Context                                 
+     ├───────────────────────┼───────────────────────────────────────────────────────────────┼───────────────────────────┤    45,072 tokens                           
+     │irisapp                │(none)                                                         │—                          │    4% used                                 
+     ├───────────────────────┼───────────────────────────────────────────────────────────────┼───────────────────────────┤    $0.00 spent                             
+     │irisowner              │%All                                                           │✅ Yes                     │                                            
+     ├───────────────────────┼───────────────────────────────────────────────────────────────┼───────────────────────────┤    MCP                                     
+     │irisreader             │(none)                                                         │—                          │    • iris-agentic-dev Connected            
+     └───────────────────────┴───────────────────────────────────────────────────────────────┴───────────────────────────┘                                            
+                                                                                                                              LSP                                     
+     Users with %All (SuperUser) privileges: SuperUser, _Ensemble, _SYSTEM, irisowner                                         LSPs are disabled                       
+                                                                                                                                                                      
+     ▣  Build · Nemotron 3.5 Super VL 120B A12B · 14.4s                                                                                                               
+                                                                                                                                                                      
+  ┃                                                                                                                                                                   
+  ┃  Check if _SYSTEM has USE permission on %Admin_Manage resource.                                                                                                   
+  ┃                                                                                                                                                                   
+                                                                                                                                                                      
+     + Thought: 504ms                                                                                                                                                 
+                                                                                                                                                                      
+     ⚙ iris-agentic-dev_iris_admin [action=check_permission, username=_SYSTEM, resource=%Admin_Manage, permission=USE]                                                
+                                                                                                                                                                      
+     + Thought: 39ms                                                                                                                                                  
+                                                                                                                                                                      
+     Yes — _SYSTEM has USE permission on %Admin_Manage.                                                                                                               
+                                                                                                                                                                      
+     ▣  Build · Nemotron 3.5 Super VL 120B A12B · 13.0s                                                                                                               
+                                                                                                                                                                      
+  ┃                                                                                                                                                                   
+  ┃  Show me the tool calls this session made so I can verify everything is logged.                                                                                   
+  ┃                                                                                                                                                                   
+                                                                                                                                                                      
+     + Thought: 294ms                                                                                                                                                 
+                                                                                                                                                                      
+     ⚙ iris-agentic-dev_agent_history [limit=20]                                                                                                                      
+                                                                                                                                                                      
+     ▣  Build · Nemotron 3.5 Super VL 120B A12B                                                                                                                       
+                                                                                                                                                                      
+  ┃                                                                                                                                                                   
+  ┃                                                                                                                                                                   
+  ┃                                                                                                                                                                   
+  ┃  Build · Nemotron 3.5 Super VL 120B A12B NVIDIA NIM                                                                       /home/opencode                          
+  ╹▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                            
+   ⬝⬝⬝⬝⬝⬝⬝⬝  esc interrupt                                                                     45.1K (4%)  ctrl+p commands    • OpenCode 1.19.6                       
+                                                                                                                                                                      

@@ -66,6 +66,21 @@ Write "COMMON_USERS_READY: 9 activity events",!
 OBJECTSCRIPT
 echo "  common users ready"
 
+# 4. Simulate UserChange events for audit log (needed by UC 2 query_audit_log)
+echo "4. Simulating UserChange audit events..."
+docker exec -i "$CONTAINER" iris session IRIS -U %SYS 2>&1 <<'OBJECTSCRIPT'
+Set ts = $ZDATETIME($H,3)
+Set idx = 101
+Set ^%SYS.Audit(idx) = $LB("UserChange","%Security","irisreader","Modified user FullName via Security.Users.Modify",ts)
+Set ^%SYS.Audit(idx+1) = $LB("UserChange","%Security","irisapp","Modified user FullName via Security.Users.Modify",ts)
+Set ^%SYS.Audit(idx+2) = $LB("UserChange","%Security","dbdeveloper","Modified user FullName via Security.Users.Modify",ts)
+Do ##class(Security.Users).Modify("irisreader","IRIS Reader (modified for audit)","","","","","",0,1,"",1,"","",.attrs,1,1,"SHA256",1024,"")
+Do ##class(Security.Users).Modify("irisapp","IRIS App (modified for audit)","","","","","",0,1,"",1,"","",.attrs,1,1,"SHA256",1024,"")
+Do ##class(Security.Users).Modify("dbdeveloper","IRIS DB Developer (modified for audit)","","","","","",0,1,"",1,"","",.attrs,1,1,"SHA256",1024,"")
+Write "USERCHANGE_EVENTS_READY: 3 user modifications",!
+OBJECTSCRIPT
+echo "  UserChange events ready"
+
 echo ""
 echo "=== Simulations complete! ==="
 echo ""
@@ -74,6 +89,7 @@ echo "  - ^PatientData seeded with patient record MRN12345"
 echo "  - ^%SYS.Audit populated with 30 days of audit events"
 echo "  - Three least-privilege common users (irisreader, irisapp, dbdeveloper)"
 echo "  - Nine audit events from common-user daily activity"
+echo "  - Three UserChange audit events from user modifications (for UC 2 query_audit_log)"
 echo ""
 echo "Next steps:"
 echo "  cd agentic-dba-iris && opencode"

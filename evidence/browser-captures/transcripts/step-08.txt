@@ -1,0 +1,48 @@
+                                                                                                                                                                      
+  ┃                                                                                                                           query_audit_log event counts last       
+  ┃  Check if _SYSTEM has USE permission on %Admin_Manage resource.                                                           30 days                                 
+  ┃                                                                                                                                                                   
+                                                                                                                              Context                                 
+     + Thought: 504ms                                                                                                         45,622 tokens                           
+                                                                                                                              4% used                                 
+     ⚙ iris-agentic-dev_iris_admin [action=check_permission, username=_SYSTEM, resource=%Admin_Manage, permission=USE]        $0.00 spent                             
+                                                                                                                                                                      
+     + Thought: 39ms                                                                                                          MCP                                     
+                                                                                                                              • iris-agentic-dev Connected            
+     Yes — _SYSTEM has USE permission on %Admin_Manage.                                                                                                               
+                                                                                                                              LSP                                     
+     ▣  Build · Nemotron 3.5 Super VL 120B A12B · 13.0s                                                                       LSPs are disabled                       
+                                                                                                                                                                      
+  ┃                                                                                                                                                                   
+  ┃  Show me the tool calls this session made so I can verify everything is logged.                                                                                   
+  ┃                                                                                                                                                                   
+                                                                                                                                                                      
+     + Thought: 294ms                                                                                                                                                 
+                                                                                                                                                                      
+     ⚙ iris-agentic-dev_agent_history [limit=20]                                                                                                                      
+                                                                                                                                                                      
+     + Thought: 1.5s                                                                                                                                                  
+                                                                                                                                                                      
+     Tool calls made this session:                                                                                                                                    
+                                                                                                                                                                      
+     ┌──────────────────────────────┬──────────────────────────────────────────────────────────────┬─────────────────────┐                                            
+     │Tool                          │Details                                                       │Success              │                                            
+     ├──────────────────────────────┼──────────────────────────────────────────────────────────────┼─────────────────────┤                                            
+     │query_audit_log               │last 30 days, limit 500                                       │✅                   │                                            
+     ├──────────────────────────────┼──────────────────────────────────────────────────────────────┼─────────────────────┤                                            
+     │iris_admin                    │list_users                                                    │✅                   │                                            
+     ├──────────────────────────────┼──────────────────────────────────────────────────────────────┼─────────────────────┤                                            
+     │iris_admin                    │check_permission (_SYSTEM → %Admin_Manage → USE)              │✅                   │                                            
+     └──────────────────────────────┴──────────────────────────────────────────────────────────────┴─────────────────────┘                                            
+                                                                                                                                                                      
+     (This agent_history call is the current one, so it doesn't yet appear in the list.)                                                                              
+                                                                                                                                                                      
+     ▣  Build · Nemotron 3.5 Super VL 120B A12B · 14.5s                                                                                                               
+                                                                                                                                                                      
+  ┃                                                                                                                                                                   
+  ┃                                                                                                                                                                   
+  ┃                                                                                                                                                                   
+  ┃  Build · Nemotron 3.5 Super VL 120B A12B NVIDIA NIM                                                                       /home/opencode                          
+  ╹▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                            
+   /home/opencode                                                                              45.6K (4%)  ctrl+p commands    • OpenCode 1.19.6                       
+                                                                                                                                                                      
