@@ -74,9 +74,12 @@ Set idx = 101
 Set ^%SYS.Audit(idx) = $LB("UserChange","%Security","irisreader","Modified user FullName via Security.Users.Modify",ts)
 Set ^%SYS.Audit(idx+1) = $LB("UserChange","%Security","irisapp","Modified user FullName via Security.Users.Modify",ts)
 Set ^%SYS.Audit(idx+2) = $LB("UserChange","%Security","dbdeveloper","Modified user FullName via Security.Users.Modify",ts)
-Do ##class(Security.Users).Modify("irisreader","IRIS Reader (modified for audit)","","","","","",0,1,"",1,"","",.attrs,1,1,"SHA256",1024,"")
-Do ##class(Security.Users).Modify("irisapp","IRIS App (modified for audit)","","","","","",0,1,"",1,"","",.attrs,1,1,"SHA256",1024,"")
-Do ##class(Security.Users).Modify("dbdeveloper","IRIS DB Developer (modified for audit)","","","","","",0,1,"",1,"","",.attrs,1,1,"SHA256",1024,"")
+Set u = ##class(Security.Users).%OpenId("irisreader")
+If u '= "" { Set u.FullName = "IRIS Reader (modified for audit)" Set sc = u.%Save() }
+Set u = ##class(Security.Users).%OpenId("irisapp")
+If u '= "" { Set u.FullName = "IRIS App (modified for audit)" Set sc = u.%Save() }
+Set u = ##class(Security.Users).%OpenId("dbdeveloper")
+If u '= "" { Set u.FullName = "IRIS DB Developer (modified for audit)" Set sc = u.%Save() }
 Write "USERCHANGE_EVENTS_READY: 3 user modifications",!
 OBJECTSCRIPT
 echo "  UserChange events ready"
