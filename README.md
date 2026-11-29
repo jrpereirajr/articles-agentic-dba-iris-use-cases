@@ -25,10 +25,7 @@ opencode
 
 | Container | Host Port | Internal Port | Purpose |
 |-----------|-----------|---------------|---------|
-| ai-hub-demo-web-iris-1 | 52773 | 52773 | Existing demo |
-| first-contact-iris | 52777 | 52773 | Article P1 |
-| agentic-tdd-iris | 52778 | 52773 | Article P2 |
-| **agentic-dba-iris** | **52792** | **52773** | **This article (P5a)** |
+| **agentic-dba-iris** | **52792** | **52773** | **This article** |
 | agentic-dba-ttyd | 7694 | 7681 | opencode terminal |
 
 ## Simulation Classes
