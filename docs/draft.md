@@ -13,13 +13,15 @@ PUBLISH TODO:
 
 # An Agentic DBA on InterSystems IRIS
 
-**TL;DR:** This article is an overview of how an AI agent connected to InterSystems IRIS through the iris-agentic-dev MCP server can help on real DBA work. Some examples are: inventorying namespaces and databases, tracking journal changes, checking mirror status, listing active sessions, and generating a security audit compliance report — with proof embedded in each step. Every action runs inside IRIS's built-in trust gates (read/write/destructive) and every result is verifiable through the audit log. The companion repo contains a runnable simulation harness so you can reproduce every use case on your own container.
+**TL;DR:** This article is an overview of how an AI agent connected to InterSystems IRIS through the iris-agentic-dev MCP server can help on DBA work. Some examples are: inventorying namespaces and databases, tracking journal changes, checking mirror status, listing active sessions, and generating a security audit compliance report. Every action runs inside iris-agentic-dev's built-in trust gates (read/write/destructive) and every result is verifiable through the audit log. The companion repo contains a runnable simulation harness so you can reproduce every use case on your own container.
 
 ## Índice
 
 - [Why an agentic DBA on IRIS](#why-an-agentic-dba-on-iris)
 - [Agent Execution Security Gates](#agent-execution-security-gates)
 - [Setup](#setup)
+- [Configuration details](#configuration-details)
+- [Common DBA routines the agent can help](#common-dba-routines-the-agent-can-help)
 - [Use Case 1: Namespace & Database Inventory](#use-case-1-namespace--database-inventory)
 - [Use Case 2: Journal Change Tracking](#use-case-2-journal-change-tracking)
 - [Use Case 3: Mirror / HA Status](#use-case-3-mirror--ha-status)
@@ -33,7 +35,7 @@ PUBLISH TODO:
 
 **Who this article is for:** InterSystems IRIS DBAs and developers who want to understand what an agentic DBA can actually do, which actions are gated, and how to verify that the agent did the right thing. No prior experience with AI agents is required.
 
-If this is your first time using iris-agentic-dev, start with the companion article **"iris-agentic-dev in Practice: A Test-First Loop on InterSystems IRIS"** (`articles/iris-agentic-dev-in-practice/final.md`). It walks through the setup — container, MCP registration, connection check, and the first prompts — before you run the DBA playbooks below.
+If this is your first time using iris-agentic-dev, start with the companion article **"iris-agentic-dev in Practice: A Test-First Loop on InterSystems IRIS"** (`https://community.intersystems.com/post/iris-agentic-dev-practice-test-first-loop-intersystems-iris`). It walks through the setup — container, MCP registration, connection check, and the first prompts — before you run the DBA playbooks below.
 
 ## Why An Agentic DBA on IRIS
 
@@ -45,31 +47,20 @@ An AI agent with a live IRIS connection can execute the same workflow end-to-end
 
 But the critical question is trust: how do you know the agent did the right thing — and nothing more?
 
-The iris-agentic-dev MCP server answers with trust gates native to IRIS:
+The iris-agentic-dev MCP server answers with trust gates:
 
 - **Read** is always available (SQL queries, global inspection, lock views).
 - **Write** requires `IRIS_WRITE_TOOLS_ENABLED=1`.
 - **Destructive** actions (such as `global_kill`) require `IRIS_DESTRUCTIVE_TOOLS_ENABLED=1` plus a confirmation token from `global_preview`, valid for five minutes.
 - Every action is auditable through `query_audit_log` and session telemetry.
 
-To use these gates, set `IRIS_WRITE_TOOLS_ENABLED=1` and `IRIS_DESTRUCTIVE_TOOLS_ENABLED=1` in your `.iris-agentic-dev.toml`. Destructive actions additionally require a confirmation token from `global_preview`, valid for five minutes — call `global_preview` first, then pass the returned token to `global_kill`.
-
-```json
-  "mcp": {
-    "iris-agentic-dev": {
-      ...
-      "environment": {
-        ...
-        "IRIS_WRITE_TOOLS_ENABLED": "1",
-        "IRIS_DESTRUCTIVE_TOOLS_ENABLED": "true"
-      }
-    }
-  },
-```
+To use these gates, set `IRIS_WRITE_TOOLS_ENABLED=1` and `IRIS_DESTRUCTIVE_TOOLS_ENABLED=1` in your `.iris-agentic-dev.toml` and opencode environment. These settings are required for anyone who wants iris-agentic-dev to execute destructive operations — see full config examples in the Setup section below; the companion repo also ships `.iris-agentic-dev.toml` and `opencode.json` with these values already set.
 
 ## Setup
 
-Setup lives in the companion repo's build - via docker. The reader-facing steps are:
+To configure iris-agentic-dev in your environment, clone the companion repo and run the build via Docker — only if you want to run the article's examples. The companion repo already ships `.iris-agentic-dev.toml` and `opencode.json` configured with the write and destructive gates enabled.
+
+The reader-facing steps are:
 
 ```bash
 git clone https://github.com/<your-github-user>/agentic-dba-iris
@@ -89,13 +80,92 @@ This populates `^%SYS.Audit` with audit events over 30 days and creates three le
 
 The container configures the agent via `.iris-agentic-dev.toml`: write tools and destructive tools are enabled, and `destructive_tools_enabled = true` with the required policy allow-list. After editing the TOML, run `iris-agentic-dev_iris_reload_pool` to apply.
 
-Configure opencode to connect to `localhost:52792` (the workspace `.iris-agentic-dev.toml` already points there) and run the agent prompts below.
+The companion repo already ships opencode configuration ready to use — no manual MCP registration needed. Use these files as-is:
 
-> **On reproducibility:** All numbers quoted in this article come from a single run against the `agentic-dba-iris` container (IRIS Community 2026.2, Build 221U, port 52792). Your run may produce different IDs, timestamps, or PIDs, but the counts and the arc of each use case will be the same.
+`.iris-agentic-dev.toml`:
 
-## Common DBA routines the agent can help
+```toml
+# Configuration for agentic-dba-iris
+# Used by iris-agentic-dev MCP server
+
+[iris]
+host = "localhost"
+port = 52792
+namespace = "USER"
+username = "_SYSTEM"
+password = "SYS"
+
+[gates]
+write_tools_enabled = true
+destructive_tools_enabled = true
+
+[policy.default]
+allow = ["compile", "execute", "query", "search", "docs", "source_control", "debug", "admin", "skill", "kb"]
+dataPolicy = "allow"
+
+[policy.prod]
+allow = ["query", "search", "docs"]
+dataPolicy = "block"
+```
+
+> **dataPolicy note:** `dataPolicy = "allow"` in `[policy.default]` enables `view_processes` (and other PHI-capable actions like `iris_global` read). Without it, `view_processes` is blocked — see Use Case 4 for what that looks like and how to resolve it.
+
+`opencode.json`:
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permission": {
+    "external_directory": {
+      "*": "allow"
+    }
+  },
+  "mcp": {
+    "iris-agentic-dev": {
+      "type": "local",
+      "command": [
+        "/usr/local/bin/iris-agentic-dev",
+        "mcp"
+      ],
+      "enabled": true,
+      "environment": {
+        "IRIS_HOST": "localhost",
+        "IRIS_WEB_PORT": "52792",
+        "IRIS_USERNAME": "_SYSTEM",
+        "IRIS_PASSWORD": "SYS",
+        "IRIS_NAMESPACE": "USER",
+        "IRIS_WRITE_TOOLS_ENABLED": "1",
+        "IRIS_DESTRUCTIVE_TOOLS_ENABLED": "1"
+      }
+    }
+  },
+  "autoupdate": false
+}
+```
+
+IRIS listens on host port **52792**. With these files in place, run the agent prompts below.
+
+## Configuration details
+
+The write gate requires `write_tools_enabled = true` in `.iris-agentic-dev.toml` and `IRIS_WRITE_TOOLS_ENABLED: "1"` in opencode's MCP environment.
+
+The destructive gate requires `destructive_tools_enabled = true` in `.iris-agentic-dev.toml`, `IRIS_DESTRUCTIVE_TOOLS_ENABLED: "1"` in opencode, plus a confirmation token from `global_preview` valid for five minutes before any destructive action such as `global_kill`.
+
+Both gates must be set in both locations (`.iris-agentic-dev.toml` and opencode environment). After editing the TOML, run `iris-agentic-dev_iris_reload_pool` to apply.
+
+# Common DBA routines the agent can help
 
 Below are five playbooks (exploring, testing, red indication, fix, green indication), each validated against the live `agentic-dba-iris` container. They are ordered from simplest to most substantive, so you can build confidence progressively.
+
+Open opencode in the companion repo directory before running the prompts:
+
+```bash
+opencode
+```
+
+Each playbook below starts with a `**Prompt:**` block — copy it into opencode and press Enter.
+
+> **On reproducibility:** All numbers quoted in this article come from a single run against the `agentic-dba-iris` container (IRIS Community 2026.2, Build 221U, port 52792). Your run may produce different IDs, timestamps, or PIDs, but the counts and the arc of each use case will be the same.
 
 ---
 
@@ -136,7 +206,7 @@ Total namespaces: 9
 
 ## Use Case 2: Journal Change Tracking
 
-**The problem.** A global was modified unexpectedly and the DBA needs to find when, by which job, and what the change was. The IRIS audit log records all security-relevant events (user changes, configuration changes, audit changes) with user, timestamp, and event type — more useful than raw journal entries for tracing *who* authorized each change.
+**The problem.** A security-relevant change was made to user accounts (for example, a FullName or role modification) and the DBA needs to find when, by which user, and what exactly changed. The IRIS audit log records all security-relevant events (user changes, configuration changes, audit changes) with user, timestamp, and event type.
 
 **What iris-agentic-dev should do.** `query_audit_log` filtered by event type → identify users, timestamps, and event types → correlate with security database changes.
 
@@ -144,33 +214,35 @@ Total namespaces: 9
 
 **Prompt:** 
 ```
-Query the audit log for UserChange events over the last hour to identify who modified security globals.
+Query the audit log for %SYSTEM or %Security events over the last 24 hours to identify who modified security globals.
 ```
 
 **Transcript:**
 
 ```
-=== Audit Log Results (last hour) ===
+=== Audit Log Results (last 24 hours) ===
 
 Event Type: UserChange
 Event: %Security
-Timestamp: 2026-11-21 12:08:41
-Username: irisreader
+Timestamp: 2026-11-23 20:47:40
+Username: irisowner
 
 Event Type: UserChange
 Event: %Security
-Timestamp: 2026-11-21 12:08:41
-Username: irisapp
+Timestamp: 2026-11-23 20:47:40
+Username: irisowner
 
 Event Type: UserChange
 Event: %Security
-Timestamp: 2026-11-21 12:08:41
-Username: dbdeveloper
+Timestamp: 2026-11-23 20:47:12
+Username: irisowner
 
 Returned: 3 entries
 ```
 
-**Discussion:** The audit log shows `UserChange` events by `irisreader`, `irisapp`, and `dbdeveloper` — consistent with the user modification activity from `run_simulations.sh` Step 4. Each event targets `%Security` with a precise timestamp, so the DBA can see *who* modified each security account without needing to cross-reference with another tool. Unlike raw journal entries (`journal_search`, which times out on security globals), `query_audit_log` returns the username, event type, and timestamp directly.
+> **Timezone note:** `query_audit_log` filters timestamps in UTC. If you ran `run_simulations.sh` in a non-UTC timezone, use a wider window (e.g. last 24 hours) or adjust `start`/`end` to cover your local event times converted to UTC.
+
+**Discussion:** The audit log shows `UserChange` events by `irisowner` (the account that ran `run_simulations.sh`) — consistent with the user modification activity from `run_simulations.sh` Step 4. Each event targets `%Security` with a precise timestamp, so the DBA can see *who* modified each security account without needing to cross-reference with another tool. Unlike raw journal entries (`journal_search`, which times out on security globals), `query_audit_log` returns the username, event type, and timestamp directly.
 
 ---
 
@@ -201,12 +273,11 @@ Is primary: -
 **Discussion:** This standalone `agentic-dba-iris` container is not part of a mirror set. In a production HA deployment, this command would return the mirror name and whether the instance is primary (accepts writes) or backup (read-only). The DBA can use this to confirm write eligibility before executing any state-changing action.
 
 ---
-
 ## Use Case 4: Active Sessions & Processes
 
 **The problem.** The DBA needs to know who is connected to IRIS, what they are running, and whether any process is stuck or consuming excessive resources.
 
-**What iris-agentic-dev should do.** `iris_admin` `view_processes` → list all processes with PID, routine, state, namespace, and username → flag long-running or stuck processes.
+**What iris-agentic-dev should do.** List active processes with PID, routine, state, namespace, and username → flag long-running or stuck processes.
 
 ### Step 1: List active processes
 
@@ -221,32 +292,37 @@ List all active IRIS processes with their state, namespace, and username.
 === Active IRIS Processes ===
 
 PID   Routine                    State   Namespace  Username
-24921 %Atelier.v7.TerminalAgent.1 SLCT    USER       _SYSTEM
-27501 %Atelier.v7.TerminalAgent.1 EVTW    USER       _SYSTEM
-126841 %apiSQL                    RUN     USER       _SYSTEM
-674   %CSP.Session.1              RUN     %SYS       
-486   MONITOR                     EVTW    %SYS       
-487   CLNDMN                      RUNW    %SYS       
-490   LMFMON                      HANG    %SYS       
-491   RECEIVE                     HANG    %SYS       
-794   %SYS.cspServer3             EVTW    %SYS       CSPSystem
-494   %SYS.SERVER                 READ    %SYS       
-648   %SYS.WorkQueueMgr           SEMW    %SYS       
-649   %SYS.TaskSuper.1            EVTW    %SYS       TASKMGR
-650   %SYS.Monitor.Control.1      EVTW    %SYS       
-651   %SYS.WorkQueueMgr           SEMW    %SYS       
-123377 %sqlcq.pSYS.cls126.1       RUN     %SYS       _SYSTEM
-135553 %SYS.cspServer2            READ    %SYS       CSPSystem
-126841 %SYS.cspServer2            READ    %SYS       CSPSystem
-135555 %SYS.WorkQueueMgr           EVTW    %SYS       
-135556 %SYS.cspServer2            READ    %SYS       CSPSystem
-135557 %SYS.cspServer2            READ    %SYS       CSPSystem
-135558 %SYS.WorkQueueMgr           EVTW    %SYS       
+435   CONTROL                    RUN                  
+476   WRTDMN                     RUNW                 
+477   GARCOL                     RUNW                 
+478   JRNDMN                     RUNW                 
+486   EXPDMN                     RUNW                 
+479   AUXWD                      RUNW                 
+480   AUXWD                      RUNW                 
+481   AUXWD                      RUNW                 
+482   AUXWD                      RUNW                 
+483   AUXWD                      RUNW                 
+484   AUXWD                      RUNW                 
+485   AUXWD                      RUNW                 
+704   %SYS.WorkQueueMgr          EVTW   %SYS          
+502   MONITOR                    EVTW   %SYS          
+503   CLNDMN                     RUNW   %SYS          
+507   RECEIVE                    HANG   %SYS          
+506   LMFMON                     HANG   %SYS          
+123797 %sqlcq.pSYS.cls47.1      RUN    %SYS       _SYSTEM
+664   %SYS.WorkQueueMgr          SEMW   %SYS          
+510   %SYS.SERVER                READ   %SYS          
+665   %SYS.TaskSuper.1           EVTW   %SYS       TASKMGR
+666   %SYS.Monitor.Control.1     EVTW   %SYS          
+667   %SYS.WorkQueueMgr          SEMW   %SYS          
+123800 %SYS.cspServer3          EVTW   %SYS       CSPSystem
+124040 %SYS.cspServer2          READ   %SYS       CSPSystem
+880868 %SYS.WorkQueueMgr        EVTW   %SYS          
 
-Total processes: 21
+Total processes: 26
 ```
 
-**Discussion:** The instance runs 21 processes. Most are IRIS daemons (MONITOR, CLNDMN, WorkQueueMgr, etc.) in `RUNW`/`EVTW`/`SEMW` (waiting) state. Two `_SYSTEM` processes (`%Atelier.v7.TerminalAgent.1`) are actively connected — one in USER namespace (`SLCT` state) and one in `%SYS` (`EVTW` state). A `_SYSTEM` SQL query process (`%apiSQL` / `%sqlcq.pSYS.cls126.1`) is running. Several `CSPSystem` web server processes are in `EVTW`/`READ` state. The `HANG` daemons (LMFMON, RECEIVE) are normal IRIS housekeeping processes. No processes appear stuck — all are in expected states.
+**Discussion:** The instance runs 26 processes. Most are IRIS daemons (WRTDMN, GARCOL, JRNDMN, EXPDMN, AUXWD, CLNDMN, MONITOR, WorkQueueMgr) in `RUNW`/`EVTW`/`SEMW` (waiting) state. Two user-facing processes are active: a SQL query process (`%sqlcq.pSYS.cls47.1` by `_SYSTEM` in `%SYS`) and web server processes (`%SYS.cspServer2`/`%SYS.cspServer3` by `CSPSystem`). The `RECEIVE` and `LMFMON` daemons are in `HANG` state — normal IRIS housekeeping. No processes appear stuck — all are in expected states for a healthy instance.
 
 ---
 
