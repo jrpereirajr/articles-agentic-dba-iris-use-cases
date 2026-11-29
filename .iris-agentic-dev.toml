@@ -1,0 +1,20 @@
+# Configuration for agentic-dba-iris
+# Used by iris-agentic-dev MCP server
+
+[iris]
+host = "localhost"
+port = 52792
+namespace = "USER"
+username = "_SYSTEM"
+password = "SYS"
+
+[gates]
+write_tools_enabled = true
+destructive_tools_enabled = true
+
+[policy.default]
+allow = ["compile", "execute", "query", "search", "docs", "source_control", "debug", "admin", "skill", "kb"]
+dataPolicy = "allow"
+
+[policy.prod]
+allow = ["query", "search", "docs"]

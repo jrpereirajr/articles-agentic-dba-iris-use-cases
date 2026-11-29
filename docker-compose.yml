@@ -29,8 +29,8 @@ services:
       - IRIS_USERNAME=_SYSTEM
       - IRIS_PASSWORD=SYS
       - IRIS_NAMESPACE=USER
-      - IRIS_WRITE_TOOLS_ENABLED=true
-      - IRIS_DESTRUCTIVE_TOOLS_ENABLED=true
+      - IRIS_WRITE_TOOLS_ENABLED=1
+      - IRIS_DESTRUCTIVE_TOOLS_ENABLED=1
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:

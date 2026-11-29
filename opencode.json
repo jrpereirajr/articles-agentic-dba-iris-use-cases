@@ -35,7 +35,7 @@
         "IRIS_PASSWORD": "SYS",
         "IRIS_NAMESPACE": "USER",
         "IRIS_WRITE_TOOLS_ENABLED": "1",
-        "IRIS_DESTRUCTIVE_TOOLS_ENABLED": "true"
+        "IRIS_DESTRUCTIVE_TOOLS_ENABLED": "1"
       }
     }
   },
