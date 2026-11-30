@@ -1,0 +1,23 @@
+zn "%SYS"
+
+Kill props
+Set props("Password")="SYS"
+Set props("Flags")=0
+Set props("InvalidLoginAttempts")=0
+Set props("InvalidLoginStatus")=""
+Set props("PasswordNeverExpires")=1
+Write "Modify: ", ##class(Security.Users).Modify("_SYSTEM", .props),!
+
+zn "USER"
+
+Set sc = $System.OBJ.Load("/tmp/seed/AuditTrail.cls","ck")
+Write "AuditTrail: ",$System.Status.GetErrorText(sc),!
+
+Set sc = $System.OBJ.Load("/tmp/seed/FragmentedIndex.cls","ck")
+Write "FragmentedIndex: ",$System.Status.GetErrorText(sc),!
+
+; Seed smoke test — visible in the build log; a broken seed must never ship.
+Set sc = ##class(Simulation.FragmentedIndex).BuildFragmented()
+Write "SMOKE: ",$System.Status.GetErrorText(sc),!
+
+Halt

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agentic DBA Capture Stage</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; width: 100%; overflow: hidden; background: #0d1117; }
+    .stage { display: flex; height: 100%; width: 100%; }
+    .pane { flex: 1; height: 100%; min-width: 0; position: relative; }
+    iframe { width: 100%; height: 100%; border: none; background: #0d1117; }
+    .splitter { width: 4px; background: #30363d; cursor: col-resize; user-select: none; }
+    .caption { position: fixed; bottom: 0; left: 0; right: 0; padding: 8px 16px; background: rgba(13,17,23,0.95); color: #e6edf3; font: 14px/1.5 system-ui, sans-serif; border-top: 1px solid #30363d; z-index: 100; pointer-events: none; text-align: center; }
+    .view-btn { position: fixed; top: 8px; right: 8px; z-index: 50; padding: 6px 12px; background: #238636; color: white; border: none; border-radius: 6px; cursor: pointer; font: 13px system-ui; }
+    .view-btn:hover { background: #2ea043; }
+    @media (max-width: 1200px) { .stage { flex-direction: column; } .splitter { width: 100%; height: 4px; cursor: row-resize; } }
+  </style>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <div class="pane" id="pane-term">
+      <iframe name="term" src="http://localhost:7681/" title="opencode terminal"></iframe>
+    </div>
+    <div class="splitter" id="splitter"></div>
+    <div class="pane" id="pane-portal">
+      <iframe name="portal" src="about:blank" title="IRIS Portal"></iframe>
+    </div>
+  </div>
+  <div class="caption" id="caption"></div>
+  <button class="view-btn" id="view-btn" onclick="toggleView()">Terminal Only</button>
+
+  <script>
+    const termFrame = document.querySelector('iframe[name="term"]');
+    const portalFrame = document.querySelector('iframe[name="portal"]');
+    const splitter = document.getElementById('splitter');
+    const caption = document.getElementById('caption');
+    const viewBtn = document.getElementById('view-btn');
+    const stage = document.getElementById('stage');
+
+    let isSplit = true;
+    let termWidth = 50;
+
+    function setCaption(text) {
+      caption.textContent = text || '';
+    }
+
+    function showPortal(url) {
+      portalFrame.src = url + (url.includes('?') ? '&' : '?') + '_=' + Date.now();
+    }
+
+    function loadPortal(url) {
+      const frame = portalFrame.contentWindow;
+      if (!frame) return;
+      const fresh = url + (url.includes('?') ? '&' : '?') + '_=' + Date.now();
+      termFrame.style.pointerEvents = 'none';
+      portalFrame.style.pointerEvents = 'auto';
+      portalFrame.src = fresh;
+    }
+
+    function showView(view) {
+      if (view === 'terminal') {
+        termFrame.style.display = 'block';
+        portalFrame.style.display = 'none';
+        viewBtn.textContent = 'Terminal Only';
+      } else if (view === 'portal') {
+        termFrame.style.display = 'none';
+        portalFrame.style.display = 'block';
+        viewBtn.textContent = 'Portal Only';
+      } else {
+        termFrame.style.display = 'block';
+        portalFrame.style.display = 'block';
+        viewBtn.textContent = 'Split View';
+      }
+    }
+
+    function toggleView() {
+      if (isSplit) {
+        isSplit = false;
+        termFrame.style.display = 'block';
+        portalFrame.style.display = 'none';
+        viewBtn.textContent = 'Terminal Only';
+      } else {
+        isSplit = true;
+        termFrame.style.display = 'block';
+        portalFrame.style.display = 'block';
+        viewBtn.textContent = 'Split View';
+      }
+    }
+
+    // Splitter drag
+    splitter.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      document.addEventListener('mousemove', onMove);
+      document.addEventListener('mouseup', onUp);
+    });
+
+    function onMove(e) {
+      const rect = stage.getBoundingClientRect();
+      if (e.clientX < rect.left + 100) e.clientX = rect.left + 100;
+      if (e.clientX > rect.right - 100) e.clientX = rect.right - 100;
+      termWidth = ((e.clientX - rect.left) / rect.width) * 100;
+      document.getElementById('pane-term').style.flex = `${termWidth} 1 0%`;
+      document.getElementById('pane-portal').style.flex = `${100 - termWidth} 1 0%`;
+    }
+    function onUp() {
+      document.removeEventListener('mousemove', onMove);
+      document.removeEventListener('mouseup', onUp);
+    }
+
+    // Expose API for capture script
+    window.__stage = {
+      show: (view) => { showView(view); },
+      loadPortal: (url) => loadPortal(url),
+      setCaption: (text) => setCaption(text),
+      termFrame: () => termFrame.contentWindow,
+      portalFrame: () => portalFrame.contentWindow,
+    };
+
+    // Auto-fit terminal
+    function nudgeTerm() {
+      try { termFrame.contentWindow.term?.fit?.(); } catch (e) {}
+      try { termFrame.contentWindow.term?.refresh?.(0, 999); } catch (e) {}
+    }
+    setInterval(nudgeTerm, 2000);
+
+    // Portal load with cache-buster
+    window.__stage.loadPortal = (url) => {
+      const fresh = url + (url.includes('?') ? '&' : '?') + '_=' + Date.now();
+      portalFrame.src = fresh;
+    };
+  </script>
+</body>
+</html>

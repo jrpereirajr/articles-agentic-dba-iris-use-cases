@@ -1,0 +1,48 @@
+services:
+  iris:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: agentic-dba-iris
+    restart: "no"
+    ports:
+      - "52792:52773"
+    healthcheck:
+      test: ["CMD-SHELL", "iris session IRIS -U USER \"Write \\\"OK\\\"\" || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  ttyd:
+    build:
+      context: .
+      dockerfile: Dockerfile.ttyd
+    container_name: agentic-dba-ttyd
+    restart: "no"
+    ports:
+      - "7694:7681"
+    environment:
+      - NVIDIA_API_KEY=${NVIDIA_API_KEY}
+      - IRIS_HOST=host.docker.internal
+      - IRIS_WEB_PORT=52792
+      - IRIS_USERNAME=_SYSTEM
+      - IRIS_PASSWORD=SYS
+      - IRIS_NAMESPACE=USER
+      - IRIS_WRITE_TOOLS_ENABLED=1
+      - IRIS_DESTRUCTIVE_TOOLS_ENABLED=1
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./opencode.ttyd.json:/home/opencode/opencode.json:ro
+      - /usr/local/bin/iris-agentic-dev:/usr/local/bin/iris-agentic-dev:ro
+      - ./.opencode/agents:/home/opencode/.opencode/agents:ro
+    depends_on:
+      iris:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f -u opencode:opencode http://localhost:7681/ || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s

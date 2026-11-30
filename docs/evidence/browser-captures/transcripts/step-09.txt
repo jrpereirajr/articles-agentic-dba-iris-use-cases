@@ -1,0 +1,49 @@
+> Generate a markdown compliance report summarizing the audit findings.
+  ┃   34 | IAM | User for /api/iam Web Application | No | %IAM_API | No |                                                                                             
+  ┃   35 | SuperUser | System Super user | Yes | %All | **Yes** |                                                             query_audit_log event counts last       
+  ┃   36 | UnknownUser | Unauthenticated user | Yes | (none) | No |                                                           30 days                                 
+  ┃   37 | _Ensemble | Interoperability Manager (Internal use) | Yes | %All | **Yes** |                                                                               
+  ┃   38 | _PUBLIC | (Internal use) | No | (none) | No |                                                                      Context                                 
+  ┃   39 | _SYSTEM | SQL System Manager | Yes | %All | **Yes** |                                                              46,446 tokens                           
+  ┃   40 | dbdeveloper | — | Yes | (none) | No |                                                                              4% used                                 
+  ┃   41 | irisapp | — | Yes | (none) | No |                                                                                  $0.00 spent                             
+  ┃   42 | irisowner | User who installed system | Yes | %All | **Yes** |                                                                                             
+  ┃   43 | irisreader | — | Yes | (none) | No |                                                                               MCP                                     
+  ┃   44                                                                                                                      • iris-agentic-dev Connected            
+  ┃   45 **SuperUser (%All) accounts:** SuperUser, _Ensemble, _SYSTEM, irisowner                                                                                      
+  ┃   46                                                                                                                      LSP                                     
+  ┃   47 ---                                                                                                                  LSPs are disabled                       
+  ┃   48                                                                                                                                                              
+  ┃   49 ## 3. Permission Verification                                                                                                                                
+  ┃   50                                                                                                                                                              
+  ┃   51 | User | Resource | Permission | Granted |                                                                                                                   
+  ┃   52 |------|----------|------------|---------|                                                                                                                   
+  ┃   53 | _SYSTEM | %Admin_Manage | USE | Yes |                                                                                                                      
+  ┃   54                                                                                                                                                              
+  ┃   55 ---                                                                                                                                                          
+  ┃   56                                                                                                                                                              
+  ┃   57 ## 4. Compliance Observations                                                                                                                                
+  ┃   58                                                                                                                                                              
+  ┃   59 - **Balanced audit activity:** Security and system events are evenly split (50/50).                                                                          
+  ┃   60 - **Four SuperUser accounts** hold `%All` privileges. Review whether all four require unrestricted access.                                                   
+  ┃   61 - **_SYSTEM** is confirmed to have `USE` on `%Admin_Manage`, consistent with its role as SQL System Manager.                                                 
+  ┃   62 - **Three disabled accounts** (IAM, _PUBLIC) pose minimal active risk but should be reviewed for necessity.                                                  
+  ┃   63 - **Four accounts with no roles** (CSPSystem, UnknownUser, dbdeveloper, irisapp, irisreader) have minimal                                                    
+  ┃      privilege exposure.                                                                                                                                          
+  ┃   64                                                                                                                                                              
+  ┃   65 ---                                                                                                                                                          
+  ┃                                                                                                                                                                   
+                                                                                                                                                                      
+     + Thought: 125ms                                                                                                                                                 
+                                                                                                                                                                      
+     Compliance report written to /home/opencode/compliance_report.md.                                                                                                
+                                                                                                                                                                      
+     ▣  Build · Nemotron 3.5 Super VL 120B A12B · 16.4s                                                                                                               
+                                                                                                                                                                      
+  ┃                                                                                                                                                                   
+  ┃                                                                                                                                                                   
+  ┃                                                                                                                                                                   
+  ┃  Build · Nemotron 3.5 Super VL 120B A12B NVIDIA NIM                                                                       /home/opencode                          
+  ╹▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                            
+   /home/opencode                                                                              46.4K (4%)  ctrl+p commands    • OpenCode 1.19.6                       
+                                                                                                                                                                      

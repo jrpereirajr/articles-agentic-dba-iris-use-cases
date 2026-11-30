@@ -1,0 +1,74 @@
+{
+  "runDir": "runs/uc2-final/run-2026-11-19T03-20-17",
+  "steps": [
+    {
+      "id": "step-01",
+      "screenshot": "runs/uc2-final/run-2026-11-19T03-20-17/step-01-terminal.png",
+      "transcript": "runs/uc2-final/run-2026-11-19T03-20-17/step-01.txt",
+      "extracted": {}
+    },
+    {
+      "id": "step-02",
+      "screenshot": "runs/uc2-final/run-2026-11-19T03-20-17/step-02-terminal-idle.png",
+      "transcript": "runs/uc2-final/run-2026-11-19T03-20-17/step-02.txt"
+    },
+    {
+      "id": "step-03",
+      "screenshot": "runs/uc2-final/run-2026-11-19T03-20-17/step-03-terminal.png",
+      "transcript": "runs/uc2-final/run-2026-11-19T03-20-17/step-03.txt",
+      "extracted": {}
+    },
+    {
+      "id": "step-04",
+      "screenshot": "runs/uc2-final/run-2026-11-19T03-20-17/step-04-terminal-idle.png",
+      "transcript": "runs/uc2-final/run-2026-11-19T03-20-17/step-04.txt"
+    },
+    {
+      "id": "step-05",
+      "screenshot": "runs/uc2-final/run-2026-11-19T03-20-17/step-05-terminal.png",
+      "transcript": "runs/uc2-final/run-2026-11-19T03-20-17/step-05.txt",
+      "extracted": {}
+    },
+    {
+      "id": "step-06",
+      "screenshot": "runs/uc2-final/run-2026-11-19T03-20-17/step-06-terminal-idle.png",
+      "transcript": "runs/uc2-final/run-2026-11-19T03-20-17/step-06.txt"
+    },
+    {
+      "id": "step-07",
+      "screenshot": "runs/uc2-final/run-2026-11-19T03-20-17/step-07-terminal.png",
+      "transcript": "runs/uc2-final/run-2026-11-19T03-20-17/step-07.txt",
+      "extracted": {}
+    },
+    {
+      "id": "step-08",
+      "screenshot": "runs/uc2-final/run-2026-11-19T03-20-17/step-08-terminal-idle.png",
+      "transcript": "runs/uc2-final/run-2026-11-19T03-20-17/step-08.txt"
+    },
+    {
+      "id": "step-09",
+      "screenshot": "runs/uc2-final/run-2026-11-19T03-20-17/step-09-terminal.png",
+      "transcript": "runs/uc2-final/run-2026-11-19T03-20-17/step-09.txt",
+      "extracted": {}
+    },
+    {
+      "id": "step-10",
+      "screenshot": "runs/uc2-final/run-2026-11-19T03-20-17/step-10-terminal-idle.png",
+      "transcript": "runs/uc2-final/run-2026-11-19T03-20-17/step-10.txt"
+    }
+  ],
+  "metadata": {
+    "timestamp": "2026-11-19T03:23:21.756Z",
+    "viewport": {
+      "width": 1324,
+      "height": 736
+    },
+    "urls": {
+      "login": "http://localhost:52792/csp/irisapp/EnsPortal.MessageViewer.zen",
+      "workflow": "http://localhost:52792/csp/irisapp/_DeepSee.UserPortal.Workflow.zen?$NAMESPACE=USER",
+      "messageViewer": "http://localhost:52792/ui/interop/message-viewer/index.html?%24NAMESPACE=USER",
+      "interopEditor": "http://localhost:52792/ui/interop/interop-editor/index.html?%24NAMESPACE=USER&%24PRODUCTION=br.musketeers.InteropMCP.Demo.Production"
+    },
+    "container": "agentic-dba-iris"
+  }
+}
