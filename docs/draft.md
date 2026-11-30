@@ -29,7 +29,6 @@ PUBLISH TODO:
 - [Closing pattern: Detect, act inside the fence, show the receipt](#closing-pattern-detect-act-inside-the-fence-show-the-receipt)
 - [Practical Recommendations](#practical-recommendations)
 - [Links](#links)
-- [Further reading](#further-reading)
 - [Conclusion](#conclusion)
 
 **Who this article is for:** InterSystems IRIS DBAs and developers who want to understand what an agentic DBA can actually do, which actions are gated, and how to verify that the agent did the right thing. No prior experience with AI agents is required.
