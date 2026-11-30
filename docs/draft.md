@@ -7,7 +7,6 @@ EVIDENCE:
   - Transcripts: real output captured from live IRIS container (all 5 use cases)
   - Container IRIS: authenticated as _SYSTEM:SYS
 PUBLISH TODO:
-  - Swap `https://github.com/<your-github-user>/agentic-dba-iris` in the git clone command and footer link
   - Final author review and sign-off
 ---
 
@@ -63,7 +62,7 @@ To configure iris-agentic-dev in your environment, clone the companion repo and 
 The reader-facing steps are:
 
 ```bash
-git clone https://github.com/<your-github-user>/agentic-dba-iris
+git clone https://github.com/jrpereirajr/articles-agentic-dba-iris-use-cases.git
 cd agentic-dba-iris
 ./scripts/setup.sh
 ```
@@ -514,15 +513,15 @@ All agent actions: verified via session telemetry, success.
 
 ## Closing pattern: Detect, act inside the fence, show the receipt
 
-Every use case in this article follows the same pattern:
+Every use case in this article demonstrates the **detect** step — read-only observation through iris-agentic-dev's trust gates. The full pattern applies to any DBA task, but only the read-only portion is demoed in this article:
 
-1. **Detect** — the agent observes a real condition (namespace inventory, journal changes, mirror status, active processes, audit events) using read-only tools. Read is always enabled; no gate blocks observation.
-2. **Act inside the fence** — when a state-changing action is needed (for example, creating an index), it runs through IRIS's native trust gates: write gate (`IRIS_WRITE_TOOLS_ENABLED=1`), destructive gate (`IRIS_DESTRUCTIVE_TOOLS_ENABLED=1` plus a 5-minute confirmation token from `global_preview`), and PHI redaction gates. Most playbooks here are read-only and skip this step entirely — observation alone is sufficient.
-3. **Show the receipt** — every action is verifiable through `query_audit_log`, `telemetry_query`, or direct state verification (query plan changed, index created, global entries counted). The agent's word is not the receipt — the system's log is.
-
-This pattern gives the DBA something that pure chat cannot: evidence that the agent did the right thing, and nothing more — whether the agent only observed, or also acted.
+1. **Detect** — the agent observes a real condition (namespace inventory, journal changes, mirror status, active processes, audit events) using read-only tools. Read is always enabled; no gate blocks observation. All five use cases stop here — observation alone answers the question.
+2. **Act inside the fence** — when a state-changing action is needed (for example, creating an index on `PatientVisit`), it runs through IRIS's native trust gates: write gate (`IRIS_WRITE_TOOLS_ENABLED=1`), destructive gate (`IRIS_DESTRUCTIVE_TOOLS_ENABLED=1` plus a 5-minute confirmation token from `global_preview`), and PHI redaction gates. This step is not exercised in the five playbooks above — they are read-only by design.
+3. **Show the receipt** — every action is verifiable through `query_audit_log`, `telemetry_query`, or direct state verification. The agent's word is not the receipt — the system's log is. UC 5 demonstrates this by correlating the agent's own telemetry with `^%SYS.Audit` system audit events.
 
 ## Practical Recommendations
+
+These recommendations apply to any DBA task using iris-agentic-dev.
 
 - **Start with read-only tools** — `view_locks`, `iris_query` mode=read, `query_audit_log`, `iris_global`, `iris_database_list`, `iris_admin[list_namespaces]`, `view_processes`. Read is always enabled; no gate blocks observation. Most DBA playbooks in this article stop here — observation alone answers the question.
 - **Act only when necessary** — if a state-changing action is required (for example, creating an index on `PatientVisit`), enable the write gate first (`IRIS_WRITE_TOOLS_ENABLED=1`), act, then verify. Do not keep write tools enabled by default.
@@ -535,17 +534,9 @@ This pattern gives the DBA something that pure chat cannot: evidence that the ag
 
 ## Links
 
-- **Companion repo:** https://github.com/<your-github-user>/agentic-dba-iris (Dockerfile, docker-compose.yml, Simulation/ classes, scripts/)
+- **Companion repo:** https://github.com/jrpereirajr/articles-agentic-dba-iris-use-cases (Dockerfile, docker-compose.yml, Simulation/ classes, scripts/)
 - **iris-agentic-dev:** https://github.com/intersystems-community/iris-agentic-dev (MCP server with IRIS trust gates)
 - **InterSystems IRIS docs:** https://docs.intersystems.com/iris20262 (official product documentation)
-
----
-
-## Further reading
-
-The author's prior articles on related topics:
-- "First Contact in opencode: Your First iris-agentic-dev Session" — the opencode client setup that this article builds on
-- "iris-agentic-dev in Practice: A Test-First Loop on InterSystems IRIS" — the compile→test→fix loop with the same MCP server
 
 ---
 
@@ -555,4 +546,4 @@ An agentic DBA on IRIS is not a replacement for the DBA — it is a force multip
 
 ---
 
-**AI assistance note:** This article was written with AI assistance. The text and all results were validated manually by the author against a live IRIS Community 2026.2 container (agentic-dba-iris, port 52792).
+**AI assistance note:** This article was written with AI assistance. The text and all results were validated manually by the author.
