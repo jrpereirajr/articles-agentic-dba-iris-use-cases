@@ -6,13 +6,24 @@ services:
     container_name: agentic-dba-iris
     restart: "no"
     ports:
-      - "52792:52773"
+      - "1973:1973"
     healthcheck:
       test: ["CMD-SHELL", "iris session IRIS -U USER \"Write \\\"OK\\\"\" || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 12
       start_period: 30s
+
+  webgateway:
+    image: nginx:alpine
+    container_name: agentic-dba-webgateway
+    ports:
+      - "52792:80"
+    volumes:
+      - ./webgateway/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      iris:
+        condition: service_healthy
 
   ttyd:
     build:
@@ -38,8 +49,8 @@ services:
       - /usr/local/bin/iris-agentic-dev:/usr/local/bin/iris-agentic-dev:ro
       - ./.opencode/agents:/home/opencode/.opencode/agents:ro
     depends_on:
-      iris:
-        condition: service_healthy
+      webgateway:
+        condition: service_started
     healthcheck:
       test: ["CMD-SHELL", "curl -f -u opencode:opencode http://localhost:7681/ || exit 1"]
       interval: 10s

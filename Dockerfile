@@ -1,6 +1,13 @@
 ARG IMAGE=intersystems/iris-community:latest-cd
 FROM $IMAGE
 
+# Para rodar com IRIS Enterprise, troque IMAGE abaixo, por exemplo:
+#   ARG IMAGE=containers.intersystems.com/intersystems/iris:2026.1
+# Imagens enterprise não trazem mais servidor web embutido, portanto a porta web
+# (52792) é exposta pelo container separado `webgateway` no docker-compose.yml.
+# O container IRIS expõe apenas a superserver (1973); o healthcheck usa
+# `iris session` (terminal/superserver), que funciona em ambos community e enterprise.
+
 # Same one-time setup pattern as the intersystems-iris-dev-template, baked into
 # the image during the build: the fresh-container account fix (SuperUser must
 # change password + is locked out until then), the REST web application, the
