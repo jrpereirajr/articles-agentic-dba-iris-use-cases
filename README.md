@@ -25,7 +25,7 @@ opencode
 
 | Container | Host Port | Internal Port | Purpose |
 |-----------|-----------|---------------|---------|
-| **agentic-dba-iris** | **52792** | **52773** | **This article** |
+| **agentic-dba-iris** | **52792** | **52779** | **This article** |
 | agentic-dba-ttyd | 7694 | 7681 | opencode terminal |
 
 ## Simulation Classes
