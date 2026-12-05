@@ -28,6 +28,24 @@ PUBLISH TODO:
 
 **Prerequisites:** This part assumes you have completed the setup in Part 1: the IRIS container is running, the reverse proxy is accessible on port 52792, MCP is configured, and you have opencode connected to the companion repo directory. If you haven't done so, start with **Part 1: Getting Started**.
 
+## Setup
+
+This section assumes you have completed the setup described in Part 1: Getting Started. Ensure the IRIS container is running, the reverse proxy is accessible on port 52792, and the MCP server is configured before proceeding.
+
+```bash
+# Clone the companion repository if you haven't already
+git clone https://github.com/jrpereirajr/articles-agentic-dba-iris-use-cases.git
+cd agentic-dba-iris
+# Build and start the IRIS stack via Docker Compose
+./scripts/setup.sh
+# Seed the simulation data (audit log events and common users)
+./scripts/run_simulations.sh
+# Open opencode connected to the IRIS instance
+opencode
+```
+
+You are now ready to proceed with the prompts in the following sections.
+
 ## Use Case 2: Journal Change Tracking
 
 **The problem.** A security-relevant change was made to user accounts (for example, a FullName or role modification) and the DBA needs to find when, by which user, and what exactly changed. The IRIS audit log records all security-relevant events (user changes, configuration changes, audit changes) with user, timestamp, and event type.
