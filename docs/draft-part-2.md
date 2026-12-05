@@ -1,7 +1,7 @@
 ---
 STATUS: complete v1.7 | validation: COMPLETE
 EVIDENCE:
-  - docker: agentic-dba-iris (port 52792, IRIS 2026.2 Build 221U, healthy)
+  - docker: agentic-dba-iris (port 52792, IRIS 2026.3 Build 212U, healthy)
   - MCP: iris-agentic-dev connected, write tools enabled
   - Simulation data: audit log events (incl. common-user activity), 12 users
   - Transcripts: real output captured from live IRIS container (Use Cases 2-5)
@@ -14,7 +14,7 @@ PUBLISH TODO:
 
 **TL;DR:** This article is Part 2 of a two-part overview of how an AI agent connected to InterSystems IRIS through the iris-agentic-dev MCP server can help on DBA work. Part 2 covers four detailed practical use cases: Journal Change Tracking, Mirror/HA Status, Active Sessions & Processes, and Security Audit with Compliance Report. It also includes the closing detect → act → receipt pattern and practical recommendations. Part 1 covers installation, configuration, architecture, and Use Case 1 (Namespace & Database Inventory). Every action runs inside iris-agentic-dev's built-in trust gates (read/write/destructive) and every result is verifiable through the audit log. The companion repo contains a runnable simulation harness so you can reproduce every use case on your own container.
 
-## Índice
+## Table of Contents
 
 - [Prerequisites](#prerequisites)
 - [Use Case 2: Journal Change Tracking](#use-case-2-journal-change-tracking)
@@ -31,6 +31,8 @@ PUBLISH TODO:
 ## Setup
 
 This section assumes you have completed the setup described in Part 1: Getting Started. Ensure the IRIS container is running, the reverse proxy is accessible on port 52792, and the MCP server is configured before proceeding.
+
+Below, a quick recap:
 
 ```bash
 # Clone the companion repository if you haven't already
@@ -319,7 +321,7 @@ Generate a markdown compliance report summarizing the audit findings, including 
 | _Ensemble   | %All               | Granted           | Interoperability Manager (internal)      |
 | Admin       | %EnsRole_Administrator, %EnsRole_Developer, %Manager | Granted | System Administrator           |
 | _PUBLIC     | (none)             | -                 | (internal use - not for login)           |
-| CSPSystem   | (none)             | -                 | Web Gateway user                         |
+| CSPSystem   | (none)             | -                 | Reverse Proxy user                       |
 | IAM         | %IAM_API           | -                 | User for /api/iam Web Application        |
 | UnknownUser | (none)             | -                 | Unauthenticated user                     |
 | dbdeveloper | (none)             | -                 | IRIS DB Developer (modified for audit)   |
@@ -330,7 +332,7 @@ Generate a markdown compliance report summarizing the audit findings, including 
 - Namespace and database inventory (iris_admin list_namespaces, list_databases)
 - Journal change tracking (journal_search — multiple timeouts on security globals)
 - Mirror status check (iris_mirror_status — standalone instance)
-- Active sessions and process listing (iris_admin view_processes — 21 processes)
+- Active sessions and process listing (iris_admin view_processes — 30 processes)
 - Audit log query (query_audit_log — 46 events, UserChange: 7)
 - User and role enumeration (iris_admin list_users — 12 users)
 - Permission verification (_SYSTEM on %Admin_Manage — granted)

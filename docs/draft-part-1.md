@@ -1,7 +1,7 @@
 ---
 STATUS: complete v1.7 | validation: COMPLETE
 EVIDENCE:
-  - docker: agentic-dba-iris (port 52792, IRIS 2026.2 Build 221U, healthy)
+  - docker: agentic-dba-iris (port 52792, IRIS 2026.3 Build 212U, healthy)
   - MCP: iris-agentic-dev connected, write tools enabled
   - Simulation data: audit log events (incl. common-user activity), 12 users
   - Transcripts: real output captured from live IRIS container (Use Case 1)
@@ -14,7 +14,7 @@ PUBLISH TODO:
 
 **TL;DR:** This article is Part 1 of a two-part overview of how an AI agent connected to InterSystems IRIS through the iris-agentic-dev MCP server can help on DBA work. Part 1 covers installation, configuration, architecture, and a short practical example (Use Case 1: Namespace & Database Inventory) to help you get started. Part 2 covers the remaining four use cases: Journal Change Tracking, Mirror/HA Status, Active Sessions & Processes, and Security Audit with Compliance Report. Every action runs inside iris-agentic-dev's built-in trust gates (read/write/destructive) and every result is verifiable through the audit log. The companion repo contains a runnable simulation harness so you can reproduce every use case on your own container.
 
-## Índice
+## Table of Contents
 
 - [Why an agentic DBA on IRIS](#why-an-agentic-dba-on-iris)
 - [Agent Execution Security Gates](#agent-execution-security-gates)
