@@ -149,7 +149,11 @@ dataPolicy = "block"
 }
 ```
 
-IRIS listens on host port **52792 through the reverse proxy**. With these files in place, run the agent prompts below.
+With these files in place, run opencode:
+
+```bash
+opencode
+```
 
 ## Use Case 1: Namespace & Database Inventory
 
