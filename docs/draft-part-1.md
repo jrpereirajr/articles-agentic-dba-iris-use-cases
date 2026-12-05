@@ -56,7 +56,7 @@ The example runs on IRIS Community, which includes an embedded web server. Howev
 
 - `iris`: exposes only the superserver (host `1973`). The healthcheck uses `iris session` (terminal), which does not depend on a web server, so it works on both community and enterprise.
 - `webgateway`: image `nginx:alpine`, exposes the web port (host `52792` → container `80`) and reverse-proxies to the IRIS web server (`iris:52779`).
-- `ttyd`: connects to the webgateway on port `52792` via `IRIS_WEB_PORT`.
+- `ttyd`: web-based terminal service that provides browser-accessible access to the IRIS container terminal. It runs `opencode` with the `iris-agentic-dev` MCP server inside, connecting to IRIS through the Web Gateway on port `52792` (via the `IRIS_WEB_PORT` environment variable). Accessible at `http://localhost:7694` on the host.
 
 To convert the example to IRIS Enterprise, just change the `IMAGE` in the `Dockerfile` (e.g. `containers.intersystems.com/intersystems/iris:2026.1`) — the reverse proxy is already configured and there is no embedded web server in the IRIS container.
 
