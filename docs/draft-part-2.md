@@ -124,30 +124,34 @@ PID   Routine                    State   Namespace  Username
 479   AUXWD                      RUNW                 
 480   AUXWD                      RUNW                 
 481   AUXWD                      RUNW                 
+481   AUXWD                      RUNW                 
 482   AUXWD                      RUNW                 
 483   AUXWD                      RUNW                 
 484   AUXWD                      RUNW                 
 485   AUXWD                      RUNW                 
 486   EXPDMN                     RUNW                 
-704   %SYS.WorkQueueMgr          EVTW   %SYS          
-502   MONITOR                    EVTW   %SYS          
-503   CLNDMN                     RUNW   %SYS          
-507   RECEIVE                    HANG   %SYS          
-506   LMFMON                     HANG   %SYS          
-123797 %sqlcq.pSYS.cls47.1      RUN    %SYS       _SYSTEM
-664   %SYS.WorkQueueMgr          SEMW   %SYS          
-510   %SYS.SERVER                READ   %SYS          
-665   %SYS.TaskSuper.1           EVTW   %SYS       TASKMGR
-666   %SYS.Monitor.Control.1     EVTW   %SYS          
-667   %SYS.WorkQueueMgr          SEMW   %SYS          
-123800 %SYS.cspServer3          EVTW   %SYS       CSPSystem
-124040 %SYS.cspServer2          READ   %SYS       CSPSystem
-880868 %SYS.WorkQueueMgr        EVTW   %SYS          
+503   MONITOR                    EVTW   %SYS          
+504   CLNDMN                     RUNW   %SYS          
+507   LMFMON                     HANG   %SYS          
+508   RECEIVE                    HANG   %SYS          
+511   %SYS.SERVER                READ   %SYS          
+665   %SYS.WorkQueueMgr          SEMW   %SYS          
+666   %SYS.TaskSuper.1           EVTW   %SYS       TASKMGR
+667   %SYS.Monitor.Control.1     EVTW   %SYS          
+668   %SYS.WorkQueueMgr          SEMW   %SYS          
+701   %SYS.WorkQueueMgr          EVTW   %SYS          
+1151  %sqlcq.pSYS.cls22.1        RUN    %SYS       _SYSTEM
+1156  %SYS.cspServer3            EVTW   %SYS       CSPSystem
+1316  %SYS.cspServer2            READ   %SYS       CSPSystem
+22322 %SYS.WorkQueueMgr          EVTW   %SYS          
+22323 %SYS.cspServer2            READ   %SYS       CSPSystem
+22328 CLNDMN                     HANG   %SYS          
+22331 %SYS.WorkQueueMgr          EVTW   %SYS          
 
-Total processes: 26
+Total processes: 30
 ```
 
-**Discussion:** The instance runs 26 processes. Most are IRIS daemons (WRTDMN, GARCOL, JRNDMN, EXPDMN, AUXWD, CLNDMN, MONITOR, WorkQueueMgr) in `RUNW`/`EVTW`/`SEMW` (waiting) state. Two user-facing processes are active: a SQL query process (`%sqlcq.pSYS.cls47.1` by `_SYSTEM` in `%SYS`) and web server processes (`%SYS.cspServer2`/`%SYS.cspServer3` by `CSPSystem`). The `RECEIVE` and `LMFMON` daemons are in `HANG` state — normal IRIS housekeeping. No processes appear stuck — all are in expected states for a healthy instance.
+**Discussion:** The instance runs 30 processes. Most are IRIS daemons (WRTDMN, GARCOL, JRNDMN, EXPDMN, AUXWD, CLNDMN, MONITOR, WorkQueueMgr) in `RUNW`/`EVTW`/`SEMW` (waiting) state. Two user-facing processes are active: a SQL query process (`%sqlcq.pSYS.cls22.1` by `_SYSTEM` in `%SYS`) and web server processes (`%SYS.cspServer2`/`%SYS.cspServer3` by `CSPSystem`). The `RECEIVE`, `LMFMON`, and `CLNDMN` daemons are in `HANG` state — normal IRIS housekeeping. No processes appear stuck — all are in expected states for a healthy instance.
 
 ---
 
@@ -249,7 +253,7 @@ The agent reviewed its own execution history across prior sessions in this artic
 - Namespace and database inventory (iris_admin list_namespaces, list_databases) — 182 entries returned, 9 real namespaces identified
 - Journal change tracking (journal_search on security globals) — multiple attempts, several timed out (>90s each) on ^%SYS security globals
 - Mirror status check (iris_mirror_status) — standalone instance, not part of a mirror set (460ms)
-- Active sessions and process listing (iris_admin view_processes) — 21 processes, all in expected states
+- Active sessions and process listing (iris_admin view_processes) — 30 processes, all in expected states
 - Audit log query (query_audit_log) — 46 events over 30 days, UserChange: 7 (18ms)
 - User and role enumeration (iris_admin list_users) — 12 users, 4 with %All, 8 without
 - Permission verification (_SYSTEM USE on %Admin_Manage) — granted (via %All role)
@@ -275,7 +279,7 @@ Generate a markdown compliance report summarizing the audit findings, including 
 ## Metadata
 - **Date:** 2026-11-21
 - **Instance:** localhost:52792 (USER namespace)
-- **IRIS Version:** 2026.2 Build 221U
+- **IRIS Version:** 2026.3 Build 212U
 
 ## System Audit Events (^%SYS.Audit, last 30 days)
 - **Start events:** 2 (container restarts)
