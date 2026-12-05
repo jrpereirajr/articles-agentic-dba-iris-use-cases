@@ -20,7 +20,7 @@ PUBLISH TODO:
 - [Agent Execution Security Gates](#agent-execution-security-gates)
 - [Setup](#setup)
 - [Configuration details](#configuration-details)
-- [Arquitetura: IRIS + reverse proxy separado](#arquitetura-iris--reverse-proxy-separado)
+- [Architecture: IRIS + separate reverse proxy](#architecture-iris--separate-reverse-proxy)
 - [Use Case 1: Namespace & Database Inventory](#use-case-1-namespace--database-inventory)
 - [Links](#links)
 
@@ -61,7 +61,7 @@ cd agentic-dba-iris
 
 `setup.sh` builds the image and starts the stack via Docker Compose: IRIS (superserver only, host port 1973), a reverse proxy container (host port 52792), and the ttyd terminal. IRIS listens on host port **52792 through the reverse proxy** — this is the IRIS web port (not the superserver port). The container ships with simulation classes pre-compiled in the USER namespace.
 
-Acesso ao Management Portal: `http://localhost:52792/csp/sys/UtilHome.csp`
+Access to the Management Portal: `http://localhost:52792/csp/sys/UtilHome.csp`
 
 Then seed the demo state:
 
@@ -146,30 +146,30 @@ The destructive gate requires `destructive_tools_enabled = true` in `.iris-agent
 
 Both gates must be set in both locations (`.iris-agentic-dev.toml` and opencode environment). After editing the TOML, run `iris-agentic-dev_iris_reload_pool` to apply.
 
-## Arquitetura: IRIS + reverse proxy separado
+## Architecture: IRIS + separate reverse proxy
 
-O exemplo roda com IRIS Community, que inclui servidor web embutido. Contudo, imagens **IRIS Enterprise** recentes não trazem mais servidor web embutido — a porta web deve ser exposta por um **reverse proxy** em container separado. O `docker-compose.yml` já está estruturado para isso:
+The example runs on IRIS Community, which includes an embedded web server. However, recent **IRIS Enterprise** images no longer include an embedded web server — the web port must be exposed by a **reverse proxy** in a separate container. The `docker-compose.yml` is already structured for this:
 
-- `iris`: expõe apenas a superserver (host `1973`). O healthcheck usa `iris session` (terminal), que não depende de servidor web, então funciona em community e enterprise.
-- `webgateway`: imagem `nginx:alpine`, expõe a porta web (host `52792` → container `80`) e faz reverse proxy para o servidor web do IRIS (`iris:52779`).
-- `ttyd`: se conecta ao webgateway na porta `52792` via `IRIS_WEB_PORT`.
+- `iris`: exposes only the superserver (host `1973`). The healthcheck uses `iris session` (terminal), which does not depend on a web server, so it works on both community and enterprise.
+- `webgateway`: image `nginx:alpine`, exposes the web port (host `52792` → container `80`) and reverse-proxies to the IRIS web server (`iris:52779`).
+- `ttyd`: connects to the webgateway on port `52792` via `IRIS_WEB_PORT`.
 
-Para converter o exemplo para IRIS Enterprise, basta trocar a `IMAGE` no `Dockerfile` (ex. `containers.intersystems.com/intersystems/iris:2026.1`) — o reverse proxy já está configurado e não há servidor web embutido no container do IRIS.
+To convert the example to IRIS Enterprise, just change the `IMAGE` in the `Dockerfile` (e.g. `containers.intersystems.com/intersystems/iris:2026.1`) — the reverse proxy is already configured and there is no embedded web server in the IRIS container.
 
-### Acesso ao Management Portal
+### Access to the Management Portal
 
-Com o reverse proxy rodando, o Management Portal fica disponível em:
+With the reverse proxy running, the Management Portal is available at:
 
 ```
 http://localhost:52792/csp/sys/UtilHome.csp
 ```
 
-O login padrão é `_SYSTEM` / `SYS`.
+The default login is `_SYSTEM` / `SYS`.
 
-### Porta web vs. superserver
+### Web port vs. superserver
 
-- **52792** — porta web (via reverse proxy nginx). Usada pelo Management Portal e pelo agente (`IRIS_WEB_PORT`).
-- **1973** — porta superserver. Usada apenas internamente entre containers; exposta no host para fins de diagnóstico/terminal direto.
+- **52792** — web port (via reverse proxy nginx). Used by the Management Portal and the agent (`IRIS_WEB_PORT`).
+- **1973** — superserver port. Used only internally between containers; exposed on the host for diagnostics and direct terminal access.
 
 ## Use Case 1: Namespace & Database Inventory
 
