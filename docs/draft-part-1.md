@@ -18,9 +18,8 @@ PUBLISH TODO:
 
 - [Why an agentic DBA on IRIS](#why-an-agentic-dba-on-iris)
 - [Agent Execution Security Gates](#agent-execution-security-gates)
-- [Setup](#setup)
-- [Configuration details](#configuration-details)
 - [Architecture: IRIS + separate reverse proxy](#architecture-iris--separate-reverse-proxy)
+- [Setup](#setup)
 - [Use Case 1: Namespace & Database Inventory](#use-case-1-namespace--database-inventory)
 - [Links](#links)
 
@@ -45,7 +44,21 @@ The iris-agentic-dev MCP server answers with trust gates:
 - **Destructive** actions (such as `global_kill`) require `IRIS_DESTRUCTIVE_TOOLS_ENABLED=1` plus a confirmation token from `global_preview`, valid for five minutes.
 - Every action is auditable through `query_audit_log` and session telemetry.
 
-To use these gates, set `IRIS_WRITE_TOOLS_ENABLED=1` and `IRIS_DESTRUCTIVE_TOOLS_ENABLED=1` in your `.iris-agentic-dev.toml` and opencode environment. These settings are required for anyone who wants iris-agentic-dev to execute destructive operations — see full config examples in the Setup section below; the companion repo also ships `.iris-agentic-dev.toml` and `opencode.json` with these values already set.
+The write gate requires `write_tools_enabled = true` in `.iris-agentic-dev.toml` and `IRIS_WRITE_TOOLS_ENABLED: "1"` in opencode's MCP environment.
+
+The destructive gate requires `destructive_tools_enabled = true` in `.iris-agentic-dev.toml`, `IRIS_DESTRUCTIVE_TOOLS_ENABLED: "1"` in opencode, plus a confirmation token from `global_preview` valid for five minutes before any destructive action such as `global_kill`.
+
+Both gates must be set in both locations (`.iris-agentic-dev.toml` and opencode environment). After editing the TOML, run `iris-agentic-dev_iris_reload_pool` to apply.
+
+## Architecture: IRIS + separate reverse proxy
+
+The example runs on IRIS Community, which includes an embedded web server. However, recent **IRIS Enterprise** images no longer include an embedded web server — the web port must be exposed by a **reverse proxy** in a separate container. The `docker-compose.yml` is already structured for this:
+
+- `iris`: exposes only the superserver (host `1973`). The healthcheck uses `iris session` (terminal), which does not depend on a web server, so it works on both community and enterprise.
+- `webgateway`: image `nginx:alpine`, exposes the web port (host `52792` → container `80`) and reverse-proxies to the IRIS web server (`iris:52779`).
+- `ttyd`: connects to the webgateway on port `52792` via `IRIS_WEB_PORT`.
+
+To convert the example to IRIS Enterprise, just change the `IMAGE` in the `Dockerfile` (e.g. `containers.intersystems.com/intersystems/iris:2026.1`) — the reverse proxy is already configured and there is no embedded web server in the IRIS container.
 
 ## Setup
 
@@ -61,7 +74,7 @@ cd agentic-dba-iris
 
 `setup.sh` builds the image and starts the stack via Docker Compose: IRIS (superserver only, host port 1973), a reverse proxy container (host port 52792), and the ttyd terminal. IRIS listens on host port **52792 through the reverse proxy** — this is the IRIS web port (not the superserver port). The container ships with simulation classes pre-compiled in the USER namespace.
 
-Access to the Management Portal: `http://localhost:52792/csp/sys/UtilHome.csp`
+Access to the Management Portal: `http://localhost:52792/csp/sys/UtilHome.csp`. The default login is `_SYSTEM` / `SYS`.
 
 Then seed the demo state:
 
@@ -138,46 +151,11 @@ dataPolicy = "block"
 
 IRIS listens on host port **52792 through the reverse proxy**. With these files in place, run the agent prompts below.
 
-## Configuration details
-
-The write gate requires `write_tools_enabled = true` in `.iris-agentic-dev.toml` and `IRIS_WRITE_TOOLS_ENABLED: "1"` in opencode's MCP environment.
-
-The destructive gate requires `destructive_tools_enabled = true` in `.iris-agentic-dev.toml`, `IRIS_DESTRUCTIVE_TOOLS_ENABLED: "1"` in opencode, plus a confirmation token from `global_preview` valid for five minutes before any destructive action such as `global_kill`.
-
-Both gates must be set in both locations (`.iris-agentic-dev.toml` and opencode environment). After editing the TOML, run `iris-agentic-dev_iris_reload_pool` to apply.
-
-## Architecture: IRIS + separate reverse proxy
-
-The example runs on IRIS Community, which includes an embedded web server. However, recent **IRIS Enterprise** images no longer include an embedded web server — the web port must be exposed by a **reverse proxy** in a separate container. The `docker-compose.yml` is already structured for this:
-
-- `iris`: exposes only the superserver (host `1973`). The healthcheck uses `iris session` (terminal), which does not depend on a web server, so it works on both community and enterprise.
-- `webgateway`: image `nginx:alpine`, exposes the web port (host `52792` → container `80`) and reverse-proxies to the IRIS web server (`iris:52779`).
-- `ttyd`: connects to the webgateway on port `52792` via `IRIS_WEB_PORT`.
-
-To convert the example to IRIS Enterprise, just change the `IMAGE` in the `Dockerfile` (e.g. `containers.intersystems.com/intersystems/iris:2026.1`) — the reverse proxy is already configured and there is no embedded web server in the IRIS container.
-
-### Access to the Management Portal
-
-With the reverse proxy running, the Management Portal is available at:
-
-```
-http://localhost:52792/csp/sys/UtilHome.csp
-```
-
-The default login is `_SYSTEM` / `SYS`.
-
-### Web port vs. superserver
-
-- **52792** — web port (via reverse proxy nginx). Used by the Management Portal and the agent (`IRIS_WEB_PORT`).
-- **1973** — superserver port. Used only internally between containers; exposed on the host for diagnostics and direct terminal access.
-
 ## Use Case 1: Namespace & Database Inventory
 
 **The problem.** A new DBA joining the team needs to document the IRIS environment: how many namespaces exist, which databases they map to, and which are system vs. application namespaces.
 
 **What iris-agentic-dev should do.** `iris_admin` `list_namespaces` → `iris_admin` `list_databases` → map namespaces to databases → produce an inventory document.
-
-### Step 1: List namespaces
 
 **Prompt:** 
 ```
