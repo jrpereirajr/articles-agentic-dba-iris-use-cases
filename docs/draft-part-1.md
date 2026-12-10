@@ -50,15 +50,15 @@ The destructive gate requires `destructive_tools_enabled = true` in `.iris-agent
 
 Both gates must be set in both locations (`.iris-agentic-dev.toml` and opencode environment). After editing the TOML, run `iris-agentic-dev_iris_reload_pool` to apply.
 
-## Architecture: IRIS + separate reverse proxy
+## Architecture: IRIS + separate Web Gateway
 
-The example runs on IRIS Community, which includes an embedded web server. However, recent **IRIS Enterprise** images no longer include an embedded web server — the web port must be exposed by a **reverse proxy** in a separate container. The `docker-compose.yml` is already structured for this:
+The example runs on IRIS Community, which includes an embedded web server. However, recent **IRIS Enterprise** images no longer include an embedded web server — the web port must be exposed by a **Web Gateway** in a separate container. The `docker-compose.yml` is already structured for this:
 
-- `iris`: exposes only the superserver (host `1973`). The healthcheck uses `iris session` (terminal), which does not depend on a web server, so it works on both community and enterprise.
-- `webgateway`: image `nginx:alpine`, exposes the web port (host `52792` → container `80`) and reverse-proxies to the IRIS web server (`iris:52779`).
+- `iris`: exposes only the superserver (host `1972`). The healthcheck uses `iris session` (terminal), which does not depend on a web server, so it works on both community and enterprise.
+- `webgateway`: image `containers.intersystems.com/intersystems/webgateway:latest-em`, exposes the web port (host `52792`) and connects to IRIS via superserver (`iris:1972`), not via an internal web port.
 - `ttyd`: web-based terminal service that provides browser-accessible access to the IRIS container terminal. It runs `opencode` with the `iris-agentic-dev` MCP server inside, connecting to IRIS through the Web Gateway on port `52792` (via the `IRIS_WEB_PORT` environment variable). Accessible at `http://localhost:7694` on the host.
 
-To convert the example to IRIS Enterprise, just change the `IMAGE` in the `Dockerfile` (e.g. `containers.intersystems.com/intersystems/iris:2026.1`) — the reverse proxy is already configured and there is no embedded web server in the IRIS container.
+To convert the example to IRIS Enterprise, change the `IMAGE` in the `Dockerfile` (e.g. `containers.intersystems.com/intersystems/iris:latest-em`) **and** use the official Web Gateway image (already configured in `docker-compose.yml`) — there is no embedded web server in the IRIS Enterprise container.
 
 ## Setup
 
@@ -72,7 +72,7 @@ cd agentic-dba-iris
 ./scripts/setup.sh
 ```
 
-`setup.sh` builds the image and starts the stack via Docker Compose: IRIS (superserver only, host port 1973), a reverse proxy container (host port 52792), and the ttyd terminal. IRIS listens on host port **52792 through the reverse proxy** — this is the IRIS web port (not the superserver port). The container ships with simulation classes pre-compiled in the USER namespace.
+`setup.sh` builds the image and starts the stack via Docker Compose: IRIS (superserver only, host port 1972), an InterSystems Web Gateway container (host port 52792), and the ttyd terminal. IRIS listens on host port **52792 through the Web Gateway** — this is the IRIS web port (not the superserver port). The container ships with simulation classes pre-compiled in the USER namespace.
 
 Access to the Management Portal: `http://localhost:52792/csp/sys/UtilHome.csp`. The default login is `_SYSTEM` / `SYS`.
 

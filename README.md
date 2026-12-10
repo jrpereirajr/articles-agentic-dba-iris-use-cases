@@ -23,10 +23,11 @@ opencode
 
 ## Port Allocation
 
-| Container | Host Port | Internal Port | Purpose |
-|-----------|-----------|---------------|---------|
-| **agentic-dba-iris** | **52792** | **52779** | **This article** |
-| agentic-dba-ttyd | 7694 | 7681 | opencode terminal |
+| Container | Host Port | Purpose |
+|-----------|-----------|---------|
+| **agentic-dba-iris** | **1972** | IRIS superserver |
+| **agentic-dba-webgateway** | **52792** | IRIS web (via Web Gateway) |
+| agentic-dba-ttyd | 7694 | opencode terminal |
 
 ## Simulation Classes
 
@@ -47,7 +48,7 @@ The agent produces a markdown report with:
 ## Requirements
 
 - Docker + Docker Compose
-- IRIS Community 2026.2 (pulled automatically)
+- IRIS Community 2026.2 (pulled automatically as default `IMAGE`; switch to `containers.intersystems.com/intersystems/iris:latest-em` for Enterprise, adding a license key)
 - opencode with `iris-agentic-dev` MCP configured
 
 ## License
