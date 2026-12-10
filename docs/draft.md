@@ -66,7 +66,7 @@ cd agentic-dba-iris
 ./scripts/setup.sh
 ```
 
-`setup.sh` builds the image and starts the stack via Docker Compose: IRIS (superserver only, host port 1973), a reverse proxy container (host port 52792), and the ttyd terminal. IRIS listens on host port **52792 through the reverse proxy** — this is the IRIS web port (not the superserver port). The container ships with simulation classes pre-compiled in the USER namespace.
+`setup.sh` builds the image and starts the stack via Docker Compose: IRIS (superserver only, host port 1972), an InterSystems Web Gateway container (host port 52792), and the ttyd terminal. IRIS listens on host port **52792 through the Web Gateway** — this is the IRIS web port (not the superserver port). The container ships with simulation classes pre-compiled in the USER namespace.
 
 Acesso ao Management Portal: `http://localhost:52792/csp/sys/UtilHome.csp`
 
@@ -153,15 +153,15 @@ The destructive gate requires `destructive_tools_enabled = true` in `.iris-agent
 
 Both gates must be set in both locations (`.iris-agentic-dev.toml` and opencode environment). After editing the TOML, run `iris-agentic-dev_iris_reload_pool` to apply.
 
-## Arquitetura: IRIS + reverse proxy separado
+## Arquitetura: IRIS + Web Gateway separado
 
-O exemplo roda com IRIS Community, que inclui servidor web embutido. Contudo, imagens **IRIS Enterprise** recentes não trazem mais servidor web embutido — a porta web deve ser exposta por um **reverse proxy** em container separado. O `docker-compose.yml` já está estruturado para isso:
+O exemplo roda com IRIS Community, que inclui servidor web embutido. Contudo, imagens **IRIS Enterprise** recentes não trazem mais servidor web embutido — a porta web deve ser exposta por um **Web Gateway** em container separado. O `docker-compose.yml` já está estruturado para isso:
 
-- `iris`: expõe apenas a superserver (host `1973`). O healthcheck usa `iris session` (terminal), que não depende de servidor web, então funciona em community e enterprise.
-- `webgateway`: imagem `nginx:alpine`, expõe a porta web (host `52792` → container `80`) e faz reverse proxy para o servidor web do IRIS (`iris:52779`).
+- `iris`: expõe apenas a superserver (host `1972`). O healthcheck usa `iris session` (terminal), que não depende de servidor web, então funciona em community e enterprise.
+- `webgateway`: imagem `containers.intersystems.com/intersystems/webgateway:latest-em`, expõe a porta web (host `52792`) e se conecta ao IRIS via superserver (`iris:1972`), não via porta web interna.
 - `ttyd`: se conecta ao webgateway na porta `52792` via `IRIS_WEB_PORT`.
 
-Para converter o exemplo para IRIS Enterprise, basta trocar a `IMAGE` no `Dockerfile` (ex. `containers.intersystems.com/intersystems/iris:2026.1`) — o reverse proxy já está configurado e não há servidor web embutido no container do IRIS.
+Para converter o exemplo para IRIS Enterprise, troque a `IMAGE` no `Dockerfile` (ex. `containers.intersystems.com/intersystems/iris:latest-em`) **e** use a imagem do Web Gateway oficial (já configurada no `docker-compose.yml`) — não há servidor web embutido no container do IRIS Enterprise.
 
 ### Acesso ao Management Portal
 
@@ -175,8 +175,8 @@ O login padrão é `_SYSTEM` / `SYS`.
 
 ### Porta web vs. superserver
 
-- **52792** — porta web (via reverse proxy nginx). Usada pelo Management Portal e pelo agente (`IRIS_WEB_PORT`).
-- **1973** — porta superserver. Usada apenas internamente entre containers; exposta no host para fins de diagnóstico/terminal direto.
+- **52792** — porta web (via InterSystems Web Gateway). Usada pelo Management Portal e pelo agente (`IRIS_WEB_PORT`).
+- **1972** — porta superserver. Usada apenas internamente entre containers; exposta no host para fins de diagnóstico/terminal direto.
 
 # Common DBA routines the agent can help
 

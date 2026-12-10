@@ -6,7 +6,7 @@ services:
     container_name: agentic-dba-iris
     restart: "no"
     ports:
-      - "1973:1973"
+      - "1972:1972"
     healthcheck:
       test: ["CMD-SHELL", "iris session IRIS -U USER \"Write \\\"OK\\\"\" || exit 1"]
       interval: 10s
@@ -15,12 +15,17 @@ services:
       start_period: 30s
 
   webgateway:
-    image: nginx:alpine
+    image: containers.intersystems.com/intersystems/webgateway:latest-em
     container_name: agentic-dba-webgateway
+    init: true
     ports:
       - "52792:80"
+    environment:
+      - ISC_CSP_INI_FILE=/webgateway-shared/CSP.ini
+      - ISC_CSP_CONF_FILE=/webgateway-shared/CSP.conf
     volumes:
-      - ./webgateway/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./webgateway/CSP.ini:/webgateway-shared/CSP.ini:ro
+      - ./webgateway/CSP.conf:/webgateway-shared/CSP.conf:ro
     depends_on:
       iris:
         condition: service_healthy
