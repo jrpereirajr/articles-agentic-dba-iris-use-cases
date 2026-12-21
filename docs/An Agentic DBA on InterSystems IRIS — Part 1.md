@@ -182,7 +182,6 @@ Total namespaces: 9
 
 - **Companion repo:** [https\://github.com/jrpereirajr/articles-agentic-dba-iris-use-cases](https://github.com/jrpereirajr/articles-agentic-dba-iris-use-cases) (`Dockerfile`, `docker-compose.yml`, Simulation/ classes, scripts/).
 - **iris-agentic-dev:** [https\://github.com/intersystems-community/iris-agentic-dev](https://github.com/intersystems-community/iris-agentic-dev) (MCP server with IRIS trust gates).
-- **InterSystems IRIS docs:** [https\://docs.intersystems.com/iris20262](https://docs.intersystems.com/iris20262) (official product documentation).
 
 ---
 
