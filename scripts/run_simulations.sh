@@ -85,8 +85,9 @@ OBJECTSCRIPT
 echo "  UserChange events ready"
 
 echo ""
-echo 'NOTE: Audit events recorded in container local time.'
-echo '      query_audit_log filters in UTC — adjust start/end window accordingly.'
+echo 'NOTE: Container herda o fuso horário do host (/etc/localtime, /etc/timezone).'
+echo '      O query_audit_log filtra internamente em UTC — converta o horário local'
+echo '      para UTC antes de definir start/end (ex.: date -u).'
 echo ""
 echo "Container local time:"
 docker exec "$CONTAINER" date
