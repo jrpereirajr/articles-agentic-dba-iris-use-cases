@@ -1,6 +1,6 @@
 # An Agentic DBA on InterSystems IRIS — Part 2: Practical Use Cases
 
-**TL;DR:** This article is Part 2 of a two-part overview of how an AI agent connected to InterSystems IRIS through the iris-agentic-dev MCP server can help with DBA work. It covers four detailed practical use cases: Journal Change Tracking, Mirror/HA Status, Active Sessions & Processes, and Security Audit with Compliance Report. It also includes the closing detect → act → receipt pattern and some practical recommendations. Part 1 covers installation, configuration, architecture, and Use Case 1 (Namespace & Database Inventory). Every action mentioned here runs inside iris-agentic-dev's built-in trust gates (read/write/destructive), and every result is verifiable through the audit log. The companion repo contains a runnable simulation harness so you can reproduce every use case on your own container.
+**TL;DR:** This article is Part 2 of a two-part overview of how an AI agent connected to InterSystems IRIS through the iris-agentic-dev MCP server can help with DBA work. It covers four detailed practical use cases: Journal Change Tracking, Mirror/HA Status, Active Sessions & Processes, and Security Audit with Compliance Report. It also includes the closing detect → act → receipt pattern and some practical recommendations. [Part 1](https://community.intersystems.com/post/agentic-dba-intersystems-iris-%E2%80%94-part-1-getting-started) covers installation, configuration, architecture, and Use Case 1 (Namespace & Database Inventory). Every action mentioned here runs inside iris-agentic-dev's built-in trust gates (read/write/destructive), and every result is verifiable through the audit log. The companion repo contains a runnable simulation harness so you can reproduce every use case on your own container.
 
 ## Table of Contents
 
@@ -14,11 +14,11 @@
 - [Links](#links)
 - [Conclusion](#conclusion)
 
-**Prerequisites:** This part assumes that you have completed the setup in Part 1: the IRIS container is running, the reverse proxy is accessible on port 52792, MCP is configured, and you have opencode connected to the companion repo directory. If you haven't done so, start with **Part 1: Getting Started**.
+**Prerequisites:** This part assumes that you have completed the setup in [Part 1](https://community.intersystems.com/post/agentic-dba-intersystems-iris-%E2%80%94-part-1-getting-started): the IRIS container is running, the reverse proxy is accessible on port 52792, MCP is configured, and you have opencode connected to the companion repo directory. If you haven't done so, start with **[Part 1](https://community.intersystems.com/post/agentic-dba-intersystems-iris-%E2%80%94-part-1-getting-started): Getting Started**.
 
 ## Setup
 
-Once again, this section assumes that you have completed the setup described in Part 1: Getting Started. Ensure the IRIS container is running, the reverse proxy is accessible on port 52792, and the MCP server is configured before proceeding.
+Once again, this section assumes that you have completed the setup described in [Part 1](https://community.intersystems.com/post/agentic-dba-intersystems-iris-%E2%80%94-part-1-getting-started): Getting Started. Ensure the IRIS container is running, the reverse proxy is accessible on port 52792, and the MCP server is configured before proceeding.
 
 Below, a quick recap:
 
