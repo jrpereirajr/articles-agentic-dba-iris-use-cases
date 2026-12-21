@@ -9,7 +9,6 @@ services:
       - "1972:1972"
     volumes:
       - /etc/localtime:/etc/localtime:ro
-      - /etc/timezone:/etc/timezone:ro
     healthcheck:
       test: ["CMD-SHELL", "iris session IRIS -U USER \"Write \\\"OK\\\"\" || exit 1"]
       interval: 10s
@@ -30,7 +29,6 @@ services:
       - ./webgateway/CSP.ini:/webgateway-shared/CSP.ini:ro
       - ./webgateway/CSP.conf:/webgateway-shared/CSP.conf:ro
       - /etc/localtime:/etc/localtime:ro
-      - /etc/timezone:/etc/timezone:ro
     depends_on:
       iris:
         condition: service_healthy
@@ -59,7 +57,6 @@ services:
       - /usr/local/bin/iris-agentic-dev:/usr/local/bin/iris-agentic-dev:ro
       - ./.opencode/agents:/home/opencode/.opencode/agents:ro
       - /etc/localtime:/etc/localtime:ro
-      - /etc/timezone:/etc/timezone:ro
     depends_on:
       webgateway:
         condition: service_started
