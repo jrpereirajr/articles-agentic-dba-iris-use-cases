@@ -46,7 +46,7 @@ You are now ready to proceed with the prompts in the following sections.
 
 **Prompt:** 
 ```
-Query the audit log for %SYSTEM or %Security events over the last 24 hours to identify who modified security globals.
+Query the audit log for UserChange events targeting %Security over the last 72 hours to identify who modified security globals. If empty, expand to the last 7 days.
 ```
 
 **Transcript:**
