@@ -68,7 +68,7 @@ The reader-facing steps are:
 
 ```bash
 git clone https://github.com/jrpereirajr/articles-agentic-dba-iris-use-cases.git
-cd agentic-dba-iris
+cd articles-agentic-dba-iris-use-cases
 ./scripts/setup.sh
 ```
 
