@@ -87,6 +87,11 @@ echo "  UserChange events ready"
 echo ""
 echo 'NOTE: Audit events recorded in container local time.'
 echo '      query_audit_log filters in UTC — adjust start/end window accordingly.'
+echo ""
+echo "Container local time:"
+docker exec "$CONTAINER" date
+echo "UTC time (use this for query_audit_log start/end):"
+docker exec "$CONTAINER" date -u
 
 echo ""
 echo "=== Simulations complete! ==="
