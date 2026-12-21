@@ -37,7 +37,7 @@ Below, a quick recap:
 ```bash
 # Clone the companion repository if you haven't already
 git clone https://github.com/jrpereirajr/articles-agentic-dba-iris-use-cases.git
-cd agentic-dba-iris
+cd articles-agentic-dba-iris-use-cases
 # Build and start the IRIS stack via Docker Compose
 ./scripts/setup.sh
 # Seed the simulation data (audit log events and common users)
