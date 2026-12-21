@@ -36,8 +36,8 @@ done
 echo ""
 echo "=== Setup complete! ==="
 echo "IRIS superserver:  host port 1972"
-echo "Management Portal:   http://localhost:52792/csp/sys/UtilHome.csp"
-echo "ttyd terminal:       http://localhost:7694 (user: _SYSTEM, senha: SYS)"
+echo "Management Portal:   http://localhost:52792/csp/sys/UtilHome.csp (user: _SYSTEM, senha: SYS)"
+echo "ttyd terminal:       http://localhost:7694 (user: opencode, senha: opencode)"
 
 # Optional: Start ttyd container (already started by docker compose if Dockerfile.ttyd exists)
 if [ -f Dockerfile.ttyd ]; then
